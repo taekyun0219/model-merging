@@ -1,3 +1,7 @@
+'''
+Dataset-specific hyper-parameters.
+'''
+
 fashionMNIST_config = {
     "batch_size": 64,
     "num_classes": 10,
