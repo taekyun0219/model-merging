@@ -1,3 +1,9 @@
+'''
+Large-scale Machine Learning Systems Lab. (LMLS lab)
+2025/05/22
+Seungjun Lee, Undergraduate Researcher, Inha University.
+<12202623@inha.edu>
+'''
 import time
 import numpy as np
 import torch
