@@ -60,7 +60,7 @@ class SGD:
                 print(f"Valid Error: \n Accuracy: {(100*correct):>0.1f}%, Avg loss: {test_loss:>8f} \n")
 
     def average_gradient(self, model):
-        for param in model.parameters():
-            with torch.no_grad():
-                grad_param = param.grad
-                param.grad = self.comm.allreduce(grad_param, op=MPI.SUM) / self.size
+        with torch.no_grad():
+            for param in model.parameters():
+                grad_param = self.comm.allreduce(param.grad.cpu(), op=MPI.SUM) / self.size
+                param.grad.copy_(grad_param)
