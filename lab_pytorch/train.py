@@ -1,6 +1,6 @@
 '''
 Large-scale Machine Learning Systems Lab. (LMLS lab)
-2025/05/22
+2025/06/16
 Seungjun Lee, Undergraduate Researcher, Inha University.
 <12202623@inha.edu>
 '''
@@ -47,6 +47,8 @@ class framework:
         self.solver.valid_step(valid_dataloader)
 
     def broadcast_model(self):
-        vec = parameters_to_vector(self.model.parameters())
-        vec = self.comm.bcast(vec, root=0)
-        vector_to_parameters(vec, self.model.parameters())
+        myparam = self.model.state_dict()
+        for n, t in myparam.items():
+            global_t = self.comm.bcast(t, root = 0)
+            myparam[n] = global_t
+        self.model.load_state_dict(myparam)
