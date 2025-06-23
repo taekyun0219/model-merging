@@ -19,14 +19,22 @@ if __name__ == '__main__':
     rank = comm.Get_rank()
     size = comm.Get_size()
     num_gpus = torch.cuda.device_count()
-    local_rank = rank % num_gpus
 
-    if torch.cuda.is_available():
-        torch.cuda.set_device(local_rank)
-        device = torch.device("cuda", local_rank)
+    if num_gpus == 0:
+        if torch.backends.mps.is_available():
+            device = torch.device("mps")
+            local_rank = None
+            print(f"[Rank {rank}] Using Apple MPS backend.")
+        else:
+            device = torch.device("cpu")
+            local_rank = None
+            print(f"[Rank {rank}] Using CPU.")
     else:
-        device = torch.device("cpu")
-    
+        local_rank = rank % num_gpus
+        torch.cuda.set_device(local_rank)
+        device = torch.device(f"cuda:{local_rank}")
+        print(f"[Rank {rank}] Using CUDA:{local_rank}")
+
     # datasets
     if cfg.dataset == "fashionMNIST":
         batch_size = cfg.fashionMNIST_config["batch_size"]
