@@ -68,7 +68,7 @@ def finetune(args):
     # encoder와 head를 결합해 전체 모델 구성
     model = ImageClassifier(image_encoder, classification_head)
 
-    # head parameter를 freeze하여 학습하지 않도록 설명명
+    # head parameter를 freeze하여 학습하지 않도록 설명
     model.freeze_head()
 
     # model이 제공하는 전처리 함수를 dataset에 전달
@@ -87,10 +87,10 @@ def finetune(args):
     # 사용가능한 GPU ID 출력
     devices = list(range(torch.cuda.device_count()))
     print('Using devices', devices)
-    # DataParallel로 모델을 여러 GPU에 분산, 단일 node 기준 병렬 처리리
+    # DataParallel로 모델을 여러 GPU에 분산, 단일 node 기준 병렬 처리
     model = torch.nn.DataParallel(model, device_ids=devices)
     
-    # Label Smoothing이 설정되었으면 해당 loss function 사용 아니면 일반 CrossEntropy 사용용
+    # Label Smoothing이 설정되었으면 해당 loss function 사용 아니면 일반 CrossEntropy 사용
     if args.ls > 0:
         loss_fn = LabelSmoothing(args.ls)
     else:
@@ -111,7 +111,8 @@ def finetune(args):
         model.module.image_encoder.save(model_path)
 
     fisher_epochs = [0, args.epochs // 2, args.epochs - 1]
-    fisher_batches = 100
+
+    fisher_batches = min(100, num_batches)
 
     for epoch in range(args.epochs):
         model = model.cuda()
@@ -198,18 +199,23 @@ def finetune(args):
 
 
 if __name__ == '__main__':
-    data_location = '<your_data_location>'
+    data_location = 'data'
     # models = ['ViT-B-32', 'ViT-B-16', 'ViT-L-14']
-    models = ['ViT-L-14']
+    models = ['ViT-B-32']
 
-    datasets = ['GTSRB', 'MNIST', 'SVHN', 'CIFAR10', 'CIFAR100']
-
+    datasets = ['RESISC45']
+    datasets = ['Cars', 'DTD', 'EuroSAT', 'GTSRB', 'MNIST', 'RESISC45', 'SUN397', 'SVHN']
+    
     epochs = {
+        'Cars': 35,
+        'DTD': 76,
+        'EuroSAT': 12,
         'GTSRB': 11,
         'MNIST': 5,
+        'RESISC45': 15,
+        'SUN397': 14,
         'SVHN': 4,
-        'CIFAR10': 15,
-        'CIFAR100': 25
+        'ImageNet': 4
     }
 
     for model in models:

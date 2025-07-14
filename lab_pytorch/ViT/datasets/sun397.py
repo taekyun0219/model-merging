@@ -1,6 +1,10 @@
 import os
 import torch
 import torchvision.datasets as datasets
+import kagglehub
+
+# Download latest version
+#path = kagglehub.dataset_download("lash45/sun397-50-50")
 
 class SUN397:
     def __init__(self,

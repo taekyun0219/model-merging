@@ -10,6 +10,14 @@ from PIL import Image
 
 from torchvision.datasets.utils import download_and_extract_archive, download_url, verify_str_arg
 from torchvision.datasets.vision import VisionDataset
+import os
+
+import kagglehub
+
+# 1. 데이터셋 다운로드
+path = kagglehub.dataset_download("emanuelriquelmem/stanford-cars-pytorch")
+# print("Path to dataset files:", path)
+# print(os.listdir(path))
 
 
 class PytorchStanfordCars(VisionDataset):
@@ -40,9 +48,8 @@ class PytorchStanfordCars(VisionDataset):
         split: str = "train",
         transform: Optional[Callable] = None,
         target_transform: Optional[Callable] = None,
-        download: bool = False,
     ) -> None:
-
+        
         try:
             import scipy.io as sio
         except ImportError:
@@ -51,7 +58,7 @@ class PytorchStanfordCars(VisionDataset):
         super().__init__(root, transform=transform, target_transform=target_transform)
 
         self._split = verify_str_arg(split, "split", ("train", "test"))
-        self._base_folder = pathlib.Path(root) / "stanford_cars"
+        self._base_folder = pathlib.Path(root)  / "stanford_cars"
         devkit = self._base_folder / "devkit"
 
         if self._split == "train":
@@ -60,9 +67,6 @@ class PytorchStanfordCars(VisionDataset):
         else:
             self._annotations_mat_path = self._base_folder / "cars_test_annos_withlabels.mat"
             self._images_base_path = self._base_folder / "cars_test"
-
-        if download:
-            self.download()
 
         if not self._check_exists():
             raise RuntimeError("Dataset not found. You can use download=True to download it")
@@ -91,35 +95,7 @@ class PytorchStanfordCars(VisionDataset):
         if self.target_transform is not None:
             target = self.target_transform(target)
         return pil_image, target
-
-
-    def download(self) -> None:
-        if self._check_exists():
-            return
-
-        download_and_extract_archive(
-            url="https://ai.stanford.edu/~jkrause/cars/car_devkit.tgz",
-            download_root=str(self._base_folder),
-            md5="c3b158d763b6e2245038c8ad08e45376",
-        )
-        if self._split == "train":
-            download_and_extract_archive(
-                url="https://ai.stanford.edu/~jkrause/car196/cars_train.tgz",
-                download_root=str(self._base_folder),
-                md5="065e5b463ae28d29e77c1b4b166cfe61",
-            )
-        else:
-            download_and_extract_archive(
-                url="https://ai.stanford.edu/~jkrause/car196/cars_test.tgz",
-                download_root=str(self._base_folder),
-                md5="4ce7ebf6a94d07f1952d94dd34c4d501",
-            )
-            download_url(
-                url="https://ai.stanford.edu/~jkrause/car196/cars_test_annos_withlabels.mat",
-                root=str(self._base_folder),
-                md5="b0a2b23655a3edd16d84508592a98d10",
-            )
-
+    
     def _check_exists(self) -> bool:
         if not (self._base_folder / "devkit").is_dir():
             return False
@@ -133,9 +109,9 @@ class Cars:
                  location=os.path.expanduser('~/data'),
                  batch_size=32,
                  num_workers=16):
-        # Data loading code
 
-        self.train_dataset = PytorchStanfordCars(location, 'train', preprocess, download=True)
+        # Data loading code
+        self.train_dataset = PytorchStanfordCars(location, 'train', preprocess)
         self.train_loader = torch.utils.data.DataLoader(
             self.train_dataset,
             shuffle=True,
@@ -143,7 +119,7 @@ class Cars:
             num_workers=num_workers,
         )
 
-        self.test_dataset = PytorchStanfordCars(location, 'test', preprocess, download=True)
+        self.test_dataset = PytorchStanfordCars(location, 'test', preprocess)
         self.test_loader = torch.utils.data.DataLoader(
             self.test_dataset,
             batch_size=batch_size,

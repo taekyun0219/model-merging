@@ -2,7 +2,49 @@ import os
 import torch
 import torchvision.datasets as datasets
 import re
+from torchvision.datasets import EuroSAT as TorchvisionEuroSAT
+from sklearn.model_selection import train_test_split
+from PIL import Image
+from tqdm import tqdm
+import shutil
 
+def download_and_prepare_eurosat(location='~/data'):
+    location = os.path.expanduser(location)
+    split_root = os.path.join(location, "EuroSAT_splits")
+    
+    if os.path.exists(split_root):
+        return
+    
+    raw_dataset = TorchvisionEuroSAT(
+        root=location,
+        download=True
+    )
+
+    targets = raw_dataset.targets
+    indices = list(range(len(targets)))
+
+    train_idx, valtest_idx = train_test_split(
+        indices, test_size=0.2, stratify=targets, random_state=42
+    )
+    val_idx, test_idx = train_test_split(
+        valtest_idx, test_size=0.5, stratify=[targets[i] for i in valtest_idx], random_state=42
+    )
+
+    split_dict = {
+        'train': train_idx,
+        'val': val_idx,
+        'test': test_idx,
+    }
+
+    for split, split_indices in split_dict.items():
+        for idx in tqdm(split_indices, desc=f"Saving {split}"):
+            img: Image.Image = raw_dataset[idx][0]
+            label = raw_dataset.classes[targets[idx]]
+            class_dir = os.path.join(split_root, split, label)
+            os.makedirs(class_dir, exist_ok=True)
+            img_path = os.path.join(class_dir, f"{idx}.jpg")
+            img.save(img_path)
+    
 def pretify_classname(classname):
     l = re.findall(r'[A-Z](?:[a-z]+|[A-Z]*(?=[A-Z]|$))', classname)
     l = [i.lower() for i in l]
@@ -18,10 +60,12 @@ class EuroSATBase:
                  location='~/data',
                  batch_size=32,
                  num_workers=16):
+        
+        download_and_prepare_eurosat(location)
+
         # Data loading code
         traindir = os.path.join(location, 'EuroSAT_splits', 'train')
         testdir = os.path.join(location, 'EuroSAT_splits', test_split)
-
 
         self.train_dataset = datasets.ImageFolder(traindir, transform=preprocess)
         self.train_loader = torch.utils.data.DataLoader(

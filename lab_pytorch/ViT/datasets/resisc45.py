@@ -1,6 +1,6 @@
 import os
 import torch
-
+import kagglehub
 import abc
 import os
 from typing import Any, Callable, Dict, Optional, Tuple
@@ -12,6 +12,8 @@ from torch.utils.data import Dataset
 from torchvision.datasets import ImageFolder
 from torchvision.datasets.folder import default_loader as pil_loader
 
+path = kagglehub.dataset_download("aqibrehmanpirzada/nwpuresisc45")
+print("Path to dataset files:", path)
 
 # modified from: https://github.com/microsoft/torchgeo
 class VisionDataset(Dataset[Dict[str, Any]], abc.ABC):
@@ -119,164 +121,36 @@ class VisionClassificationDataset(VisionDataset, ImageFolder):
 
 
 class RESISC45Dataset(VisionClassificationDataset):
-    """RESISC45 dataset.
-    The `RESISC45 <http://www.escience.cn/people/JunweiHan/NWPU-RESISC45.html>`_
-    dataset is a dataset for remote sensing image scene classification.
-    Dataset features:
-    * 31,500 images with 0.2-30 m per pixel resolution (256x256 px)
-    * three spectral bands - RGB
-    * 45 scene classes, 700 images per class
-    * images extracted from Google Earth from over 100 countries
-    * images conditions with high variability (resolution, weather, illumination)
-    Dataset format:
-    * images are three-channel jpgs
-    Dataset classes:
-    0. airplane
-    1. airport
-    2. baseball_diamond
-    3. basketball_court
-    4. beach
-    5. bridge
-    6. chaparral
-    7. church
-    8. circular_farmland
-    9. cloud
-    10. commercial_area
-    11. dense_residential
-    12. desert
-    13. forest
-    14. freeway
-    15. golf_course
-    16. ground_track_field
-    17. harbor
-    18. industrial_area
-    19. intersection
-    20. island
-    21. lake
-    22. meadow
-    23. medium_residential
-    24. mobile_home_park
-    25. mountain
-    26. overpass
-    27. palace
-    28. parking_lot
-    29. railway
-    30. railway_station
-    31. rectangular_farmland
-    32. river
-    33. roundabout
-    34. runway
-    35. sea_ice
-    36. ship
-    37. snowberg
-    38. sparse_residential
-    39. stadium
-    40. storage_tank
-    41. tennis_court
-    42. terrace
-    43. thermal_power_station
-    44. wetland
-    This dataset uses the train/val/test splits defined in the "In-domain representation
-    learning for remote sensing" paper:
-    * https://arxiv.org/abs/1911.06721
-    If you use this dataset in your research, please cite the following paper:
-    * https://doi.org/10.1109/jproc.2017.2675998
-    """
-
-    # url = "https://drive.google.com/file/d/1DnPSU5nVSN7xv95bpZ3XQ0JhKXZOKgIv"
-    # md5 = "d824acb73957502b00efd559fc6cfbbb"
-    # filename = "NWPU-RESISC45.rar"
-    directory = "resisc45/NWPU-RESISC45"
-
-    splits = ["train", "val", "test"]
-    split_urls = {
-        "train": "https://storage.googleapis.com/remote_sensing_representations/resisc45-train.txt",  # noqa: E501
-        "val": "https://storage.googleapis.com/remote_sensing_representations/resisc45-val.txt",  # noqa: E501
-        "test": "https://storage.googleapis.com/remote_sensing_representations/resisc45-test.txt",  # noqa: E501
-    }
-    split_md5s = {
-        "train": "b5a4c05a37de15e4ca886696a85c403e",
-        "val": "a0770cee4c5ca20b8c32bbd61e114805",
-        "test": "3dda9e4988b47eb1de9f07993653eb08",
-    }
     classes = [
-        "airplane",
-        "airport",
-        "baseball_diamond",
-        "basketball_court",
-        "beach",
-        "bridge",
-        "chaparral",
-        "church",
-        "circular_farmland",
-        "cloud",
-        "commercial_area",
-        "dense_residential",
-        "desert",
-        "forest",
-        "freeway",
-        "golf_course",
-        "ground_track_field",
-        "harbor",
-        "industrial_area",
-        "intersection",
-        "island",
-        "lake",
-        "meadow",
-        "medium_residential",
-        "mobile_home_park",
-        "mountain",
-        "overpass",
-        "palace",
-        "parking_lot",
-        "railway",
-        "railway_station",
-        "rectangular_farmland",
-        "river",
-        "roundabout",
-        "runway",
-        "sea_ice",
-        "ship",
-        "snowberg",
-        "sparse_residential",
-        "stadium",
-        "storage_tank",
-        "tennis_court",
-        "terrace",
-        "thermal_power_station",
-        "wetland",
+        "airplane", "airport", "baseball_diamond", "basketball_court", "beach",
+        "bridge", "chaparral", "church", "circular_farmland", "cloud",
+        "commercial_area", "dense_residential", "desert", "forest", "freeway",
+        "golf_course", "ground_track_field", "harbor", "industrial_area", "intersection",
+        "island", "lake", "meadow", "medium_residential", "mobile_home_park", "mountain",
+        "overpass", "palace", "parking_lot", "railway", "railway_station",
+        "rectangular_farmland", "river", "roundabout", "runway", "sea_ice",
+        "ship", "snowberg", "sparse_residential", "stadium", "storage_tank",
+        "tennis_court", "terrace", "thermal_power_station", "wetland",
     ]
 
     def __init__(
         self,
-        root: str = "data",
+        root: str,
         split: str = "train",
         transforms: Optional[Callable[[Dict[str, Tensor]], Dict[str, Tensor]]] = None,
     ) -> None:
-        """Initialize a new RESISC45 dataset instance.
-        Args:
-            root: root directory where dataset can be found
-            split: one of "train", "val", or "test"
-            transforms: a function/transform that takes input sample and its target as
-                entry and returns a transformed version
         """
-        assert split in self.splits
-        self.root = root
-
-        valid_fns = set()
-        with open(os.path.join(self.root, "resisc45", f"resisc45-{split}.txt")) as f:
-            for fn in f:
-                valid_fns.add(fn.strip())
-        is_in_split: Callable[[str], bool] = lambda x: os.path.basename(
-            x) in valid_fns
-
+        Args:
+            root: path to the Kaggle Dataset directory (e.g. "~/data")
+            split: "train" or "test"
+            transforms: transforms to apply
+        """
+        assert split in ["train", "test"]
+        image_dir = os.path.join(root, "resisc45", split)
         super().__init__(
-            root=os.path.join(root, self.directory),
+            root=image_dir,
             transforms=transforms,
-            is_valid_file=is_in_split,
         )
-
-
 
 class RESISC45:
     def __init__(self,
@@ -284,6 +158,7 @@ class RESISC45:
                  location=os.path.expanduser('~/data'),
                  batch_size=32,
                  num_workers=16):
+    
 
         self.train_dataset = RESISC45Dataset(root=location, split='train', transforms=preprocess)
         self.train_loader = torch.utils.data.DataLoader(
