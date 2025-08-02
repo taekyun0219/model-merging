@@ -5,12 +5,12 @@ import tqdm
 import torch
 import numpy as np
 
-from src import utils
-from src.datasets.common import get_dataloader, maybe_dictionarize
-from src.heads import get_classification_head
-from src.modeling import ImageClassifier
+import utils
+from mydatasets.common import get_dataloader, maybe_dictionarize
+from heads import get_classification_head
+from modeling import ImageClassifier
 
-from src.datasets.registry import get_dataset
+from datasets.registry import get_dataset
 
 # encoder, dataset 이름, argparse.Namespace를 받는다.
 def eval_single_dataset(image_encoder, dataset_name, args):

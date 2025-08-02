@@ -6,18 +6,18 @@ import copy
 
 from torch.utils.data.dataset import random_split
 
-from src.datasets.cars import Cars
-from src.datasets.cifar10 import CIFAR10
-from src.datasets.cifar100 import CIFAR100
-from src.datasets.dtd import DTD
-from src.datasets.eurosat import EuroSAT, EuroSATVal
-from src.datasets.gtsrb import GTSRB
-from src.datasets.imagenet import ImageNet
-from src.datasets.mnist import MNIST
-from src.datasets.resisc45 import RESISC45
-from src.datasets.stl10 import STL10
-from src.datasets.svhn import SVHN
-from src.datasets.sun397 import SUN397
+from mydatasets.cars import Cars
+from mydatasets.cifar10 import CIFAR10
+from mydatasets.cifar100 import CIFAR100
+from mydatasets.dtd import DTD
+from mydatasets.eurosat import EuroSAT, EuroSATVal
+from mydatasets.gtsrb import GTSRB
+from mydatasets.imagenet import ImageNet
+from mydatasets.mnist import MNIST
+from mydatasets.resisc45 import RESISC45
+from mydatasets.stl10 import STL10
+from mydatasets.svhn import SVHN
+from mydatasets.sun397 import SUN397
 
 registry = {
     name: obj for name, obj in inspect.getmembers(sys.modules[__name__], inspect.isclass)

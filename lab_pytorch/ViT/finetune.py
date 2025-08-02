@@ -3,14 +3,14 @@ import time
 
 import torch
 
-from src.args import parse_arguments
-from src.datasets.common import get_dataloader, maybe_dictionarize
-from src.datasets.registry import get_dataset
-from src.eval import evaluate
-from src.modeling import ImageEncoder, ImageClassifier, MultiHeadImageClassifier
-from src.utils import cosine_lr, LabelSmoothing
-from src.heads import get_classification_head
-import src.datasets as datasets
+from args import parse_arguments
+from mydatasets.common import get_dataloader, maybe_dictionarize
+from mydatasets.registry import get_dataset
+from eval import evaluate
+from modeling import ImageEncoder, ImageClassifier, MultiHeadImageClassifier
+from utils import cosine_lr, LabelSmoothing
+from heads import get_classification_head
+import datasets as datasets
 
 def compute_fisher_diagonal(model, inputs, labels, loss_fn):
     # Fisher diagonal 원소들을 저장할 dictionary

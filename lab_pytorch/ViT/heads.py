@@ -4,10 +4,10 @@ from tqdm import tqdm
 
 import open_clip
 
-from src.datasets.templates import get_templates
-from src.datasets.registry import get_dataset
+from mydatasets.templates import get_templates
+from mydatasets.registry import get_dataset
 
-from src.modeling import ClassificationHead, ImageEncoder
+from modeling import ClassificationHead, ImageEncoder
 
 
 # text template를 이용해 zero-shot 분류를 위한 head 생성성
